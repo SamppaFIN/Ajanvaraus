@@ -1,0 +1,14 @@
+{
+  "name": "ajanvaraus",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ajanvarausbotti: resurssien varaus verkossa ja keskustelemalla",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/main.js",
+    "esimerkit": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/main.js --esimerkit",
+    "design": "node design/build.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\""
+  }
+}

@@ -1,0 +1,12 @@
+/* Ajanvarausbotti — generated from tokens.json */
+:root,[data-theme="timantti"]{--ground:#ffffff;--surface:#eef6fb;--surface-strong:#dcebf5;--ink:#0a1a2f;--muted:#4a5d70;--line:#d3e1ea;--control-line:#6f8496;--brand:#cfe8f6;--your-turn:#1746d1;--on-turn:#ffffff;--confirmed:#8cc4ea;--working:#d5dce4;--on-color:#0a1a2f;--sheet:#ffffff;--sheet-muted:#4a5d70;--action:#0a1a2f;--on-action:#ffffff;--focus:#0a1a2f;--error:#b3152f}
+[data-theme="titaani"]{--ground:#16191c;--surface:#23282c;--surface-strong:#333a40;--ink:#f1f3f4;--muted:#b4bbc2;--line:#3a4147;--control-line:#8a939b;--brand:#b4b9be;--your-turn:#cf8f66;--on-turn:#14171a;--confirmed:#93bcdd;--working:#d9c88f;--on-color:#14171a;--sheet:#eceef0;--sheet-muted:#4b535a;--action:#f1f3f4;--on-action:#14171a;--focus:#f1f3f4;--error:#ffa08f}
+[data-theme="kulta"]{--ground:#120e08;--surface:#221a0f;--surface-strong:#372a19;--ink:#fff6e0;--muted:#cdbb93;--line:#45371f;--control-line:#a08a5c;--brand:#d8ae4e;--your-turn:#a3182f;--on-turn:#fff6e0;--confirmed:#9cc0de;--working:#e3a984;--on-color:#1c1406;--sheet:#fff9ea;--sheet-muted:#6a5735;--action:#e3bc5e;--on-action:#1c1406;--focus:#fbebb5;--error:#ff9d8a}
+:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:72px;--radius-s:12px;--radius-m:20px;--radius-l:32px;--radius-pill:999px;--font-display:"Gabarito", "Figtree", system-ui, sans-serif;--font-text:"Figtree", system-ui, sans-serif}
+.t-display{font-family:var(--font-display);font-size:60px;line-height:60px;font-weight:800;letter-spacing:-0.02em}
+.t-title{font-family:var(--font-display);font-size:32px;line-height:36px;font-weight:700;letter-spacing:-0.01em}
+.t-heading{font-family:var(--font-display);font-size:22px;line-height:28px;font-weight:700}
+.t-body{font-family:var(--font-text);font-size:17px;line-height:26px;font-weight:400}
+.t-label{font-family:var(--font-text);font-size:16px;line-height:22px;font-weight:600}
+.t-small{font-family:var(--font-text);font-size:14px;line-height:20px;font-weight:500}
+.t-time{font-family:var(--font-text);font-size:18px;line-height:24px;font-weight:700}

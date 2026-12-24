@@ -1,0 +1,79 @@
+<!--@ Keskustelu | 390 | 844 -->
+<div class="av" style="min-height: 100vh; display: flex; flex-direction: column">
+<!--NAV-->
+<main style="flex: 1; width: 100%; max-width: 680px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Keskustelu botin kanssa</h1>
+<div class="av-chat" aria-live="polite" style="flex: 1; justify-content: flex-end">
+<sc-for list="{{ log }}" as="m" hint-placeholder-count="3"><p class="{{ m.cls }}">{{ m.text }}</p></sc-for>
+<div class="av-replies">
+<sc-for list="{{ options }}" as="o" hint-placeholder-count="3"><button type="button" class="{{ o.cls }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for>
+<sc-if value="{{ showErrand }}" hint-placeholder-val="{{ false }}"><a class="av-btn" href="Asioinnit.dc.html">Avaa tehtävä</a></sc-if>
+</div>
+</div>
+<form onSubmit="{{ send }}" class="av-brand" style="border-radius: var(--radius-l); padding: 6px">
+<div class="av-ask" style="padding: 4px"><input id="viesti" aria-label="Kirjoita botille" placeholder="Sauna perjantaina kuudelta" value="{{ text }}" onChange="{{ onText }}"><button type="submit" aria-label="Lähetä"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button></div>
+</form>
+<p class="t-small" style="color: var(--muted)">Proof of concept. Mitään ei varata oikeasti.</p>
+</main>
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { text: '', step: 'confirm', pick: { res: 'Sauna', day: 'pe 8.1.', from: 18, len: 2 }, booked: [], log: [
+      { t: 'Moi. Varaan resursseja ja hoidan asioita puolestasi. Mitä tehdään?' },
+      { me: true, t: 'Sauna perjantaina kuudelta' },
+      { t: 'Sauna on vapaa pe 8.1. klo 18–20. Varaanko sen?' }
+    ] };
+  }
+  span(p) { return p.res + ' ' + p.day + ' klo ' + p.from + '–' + (p.from + p.len); }
+  say(me, bot, step, pick, extra) {
+    const s = this.state;
+    this.setState({ text: '', step, pick: pick || s.pick, log: s.log.concat([{ me: true, t: me }, { t: bot }]), ...(extra || {}) });
+  }
+  choose(label) {
+    const s = this.state, p = s.pick;
+    if (label === 'Varaa resurssi' || label === 'Varaa toinen' ) return this.say(label, 'Mitä varataan?', 'res', {});
+    if (label === 'Omat varaukset') return this.say(label, s.booked.length ? 'Sinulla on: ' + s.booked.join(', ') + '.' : 'Sinulla ei ole vielä varauksia.', 'start');
+    if (label === 'Hoida asia') return this.say(label, 'Kerro, mitä hoidetaan. Esimerkiksi: pöytä kahdelle lauantaiksi.', 'errand');
+    if (label === 'Vaihda aikaa') return this.say(label, 'Mille päivälle?', 'day', { res: p.res });
+    if (s.step === 'res') return this.say(label, 'Mille päivälle?', 'day', { res: label });
+    if (s.step === 'day') return this.say(label, 'Nämä ajat ovat vapaana. Mistä aloitetaan?', 'time', { ...p, day: label });
+    if (s.step === 'time') return this.say(label, 'Kuinka pitkäksi aikaa?', 'len', { ...p, from: parseInt(label.replace('klo ', ''), 10) });
+    if (s.step === 'len') { const n = { ...p, len: parseInt(label, 10) }; return this.say(label, this.span(n) + '. Varaanko?', 'confirm', n); }
+    if (s.step === 'confirm') return this.say(label, 'Varattu: ' + this.span(p) + '.', 'done', p, { booked: s.booked.concat([this.span(p)]) });
+  }
+  options() {
+    const s = this.state;
+    const map = {
+      start: ['Varaa resurssi', 'Omat varaukset', 'Hoida asia'],
+      res: ['Sauna', 'Pesutupa', 'Peräkärry', 'Kerhohuone'],
+      day: ['to 7.1.', 'pe 8.1.', 'la 9.1.', 'su 10.1.'],
+      time: ['klo 16', 'klo 17', 'klo 18', 'klo 19'],
+      len: ['1 tunti', '2 tuntia'],
+      confirm: ['Varaa ' + (s.pick.res || '').toLowerCase(), 'Vaihda aikaa'],
+      done: ['Omat varaukset', 'Varaa toinen', 'Hoida asia']
+    };
+    return map[s.step] || [];
+  }
+  write(q) {
+    const t = q.toLowerCase();
+    const hit = this.options().find((o) => o.toLowerCase() === t);
+    if (hit) return this.choose(hit);
+    if (/sauna/.test(t)) return this.say(q, 'Sauna on vapaa pe 8.1. klo 18–20. Varaanko sen?', 'confirm', { res: 'Sauna', day: 'pe 8.1.', from: 18, len: 2 });
+    if (this.state.step === 'errand' || /pöyt|ravintol|kela|hakemu|parturi|hammas/.test(t)) return this.say(q, 'Selvä. Selvitän, miten palvelu toimii, ja täytän tiedot valmiiksi. Kysyn luvan ennen lähetystä.', 'errandStarted');
+    return this.say(q, 'En ymmärtänyt vielä. Valitse alta tai kerro, mitä varataan ja mille päivälle.', 'start');
+  }
+  renderVals() {
+    const s = this.state;
+    return {
+      text: s.text,
+      onText: (e) => this.setState({ text: e.target.value }),
+      send: (e) => { e.preventDefault(); if (s.text.trim()) this.write(s.text.trim()); },
+      log: s.log.map((m) => ({ text: m.t.replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2'), cls: 'av-msg' + (m.me ? ' av-msg--me' : '') })),
+      options: this.options().map((label, i) => ({ label, cls: 'av-btn' + (s.step === 'confirm' && i === 0 ? '' : ' av-btn--quiet'), pick: () => this.choose(label) })),
+      showErrand: s.step === 'errandStarted'
+    };
+  }
+}
+</script>

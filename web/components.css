@@ -1,0 +1,115 @@
+/* Ajanvarausbotti: komponentit. Arvot tulevat tokens.css-tiedostosta. */
+.av{font-family:var(--font-text);font-size:17px;line-height:26px;color:var(--ink);background:var(--ground);-webkit-font-smoothing:antialiased}
+.av *,.av *::before,.av *::after{box-sizing:border-box}
+.av h1,.av h2,.av h3,.av p,.av ul,.av ol,.av dl,.av dd{margin:0}
+.av ul,.av ol{padding:0;list-style:none}
+.av button,.av input,.av select,.av textarea{font:inherit;color:inherit}
+.av button{cursor:pointer}
+.av svg{flex:none}
+.av :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* Väripinnat: --field on pinnan väri ja --on-field sen teksti. Painikkeet seuraavat näitä. */
+.av-brand{--field:var(--brand);--on-field:var(--on-color);background-color:var(--brand);color:var(--on-color)}
+.av-brand :focus-visible,.av-approve :focus-visible{outline-color:var(--on-field)}
+[data-theme="timantti"] .av-brand,[data-theme="timantti"].av-brand{background-image:linear-gradient(118deg,#ffffffb3 0 21%,#ffffff00 21.1%),linear-gradient(64deg,#ffffff00 56%,#9fd0ec8c 56.1% 73%,#ffffff00 73.1%),linear-gradient(152deg,#ffffff00 34%,#ffffffb3 34.1% 49%,#ffffff00 49.1%),linear-gradient(24deg,#8cc4ea80 0 19%,#ffffff00 19.1%),linear-gradient(98deg,#ffffff00 74%,#ffffff8c 74.1%),linear-gradient(141deg,#ffffff00 66%,#aed7ef99 66.1% 82%,#ffffff66 82.1%)}
+[data-theme="titaani"] .av-brand,[data-theme="titaani"].av-brand{background-image:repeating-linear-gradient(90deg,#ffffff14 0 1px,#00000008 1px 2px,#ffffff00 2px 5px),linear-gradient(100deg,#979da3,#c9cdd1 28%,#a6acb2 52%,#d3d6d9 76%,#9ea4aa)}
+[data-theme="kulta"] .av-brand,[data-theme="kulta"].av-brand{background-image:linear-gradient(105deg,#c2943a,#f1d98f 24%,#d3a644 48%,#f8e6ab 72%,#c89a3e)}
+
+/* Painike */
+.av-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:48px;padding:10px 22px;border:2px solid transparent;border-radius:var(--radius-pill);background:var(--action);color:var(--on-action)!important;font-weight:600!important;font-size:16px!important;line-height:22px!important;text-decoration:none;text-align:center;transition:transform .12s ease}
+.av-btn:hover{transform:translateY(-2px)}
+.av-btn:active{transform:none}
+.av-btn--quiet{background:var(--ground);border-color:var(--control-line);color:var(--ink)!important}
+.av-btn--quiet:hover{background:var(--surface-strong)}
+.av-btn--on-color{background:transparent;border-color:var(--on-field);color:var(--on-field)!important}
+.av-btn--dark{background:var(--on-field);color:var(--field)!important}
+.av-btn[disabled]{opacity:1;background:var(--surface-strong);color:var(--muted)!important;cursor:not-allowed;transform:none}
+.av-btn--wide{width:100%}
+
+/* Tilamerkki */
+.av-tag{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 12px;border-radius:var(--radius-pill);background:var(--surface-strong);color:var(--ink);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.av-tag--confirmed{background:var(--confirmed);color:var(--on-color)}
+.av-tag--working{background:var(--working);color:var(--on-color)}
+.av-tag--turn{background:var(--your-turn);color:var(--on-turn)}
+
+/* Aikapalikka */
+.av-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:var(--space-1)}
+.av-slot{min-height:56px;padding:6px 8px;border:2px solid transparent;border-radius:var(--radius-s);background:var(--surface);font-weight:700!important;font-size:18px!important;line-height:22px!important;font-variant-numeric:tabular-nums;color:var(--ink);transition:transform .12s ease}
+.av-slot:hover{background:var(--surface-strong);transform:translateY(-2px)}
+.av-slot--on,.av-slot--on:hover{background:var(--action);color:var(--on-action)!important}
+.av-slot--mine,.av-slot--mine:hover{background:var(--confirmed);color:var(--on-color)!important}
+.av-slot[disabled]{background:transparent;border:2px dashed var(--line);color:var(--muted)!important;font-weight:500!important;text-decoration:line-through;cursor:not-allowed;transform:none}
+.av-slot--mine[disabled]{background:var(--confirmed);border:2px solid transparent;color:var(--on-color)!important;font-weight:700!important;text-decoration:none}
+
+/* Päivävalitsin */
+.av-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1)}
+.av-day{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68px;padding:6px 0;border:0;border-radius:var(--radius-m);background:var(--surface);color:var(--ink)}
+.av-day>span{font-size:14px;line-height:20px;font-weight:500}
+.av-day b{font-family:var(--font-display);font-size:22px;line-height:26px;font-weight:700}
+.av-day:hover{background:var(--surface-strong)}
+.av-day--on,.av-day--on:hover{background:var(--action);color:var(--on-action)!important}
+
+/* Viikkonauha */
+.av-week{display:grid;gap:6px}
+.av-week__row{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:var(--space-2);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.av-week__track{position:relative;height:40px;border-radius:var(--radius-s);background:var(--sheet)}
+.av-week__block{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 7px;border-radius:var(--radius-s);background:var(--confirmed);color:var(--on-color);font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden}
+.av-week__block--turn{background:var(--your-turn);color:var(--on-turn)}
+.av-week__block--working{background:var(--working)}
+
+/* Kortti ja resurssikortti */
+.av-card{padding:var(--space-5);border-radius:var(--radius-l);background:var(--surface);color:var(--ink)}
+.av-resource{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-1);width:100%;padding:18px 22px;border:3px solid transparent;border-radius:var(--radius-l);background:var(--surface);color:var(--ink);text-align:left}
+.av-resource b{font-family:var(--font-display);font-size:22px;line-height:28px;font-weight:700}
+.av-resource>span{font-size:14px;line-height:20px;font-weight:500;color:var(--muted)}
+.av-resource:hover{background:var(--surface-strong)}
+.av-resource--on{border-color:var(--action)}
+
+/* Viesti */
+.av-chat{display:flex;flex-direction:column;gap:var(--space-3)}
+.av-msg{max-width:min(85%,480px);padding:12px var(--space-4);border-radius:var(--radius-m) var(--radius-m) var(--radius-m) 6px;background:var(--surface);align-self:flex-start;overflow-wrap:anywhere}
+.av-msg--me{border-radius:var(--radius-m) var(--radius-m) 6px var(--radius-m);background:var(--brand);color:var(--on-color);align-self:flex-end}
+.av-replies{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+
+/* Hyväksyntäkortti */
+.av-approve{display:grid;gap:var(--space-4);padding:var(--space-5);border-radius:var(--radius-l);--field:var(--your-turn);--on-field:var(--on-turn);background-color:var(--field);color:var(--on-field)}
+.av-approve--lock{--field:var(--brand);--on-field:var(--on-color)}
+.av-approve--confirmed{--field:var(--confirmed);--on-field:var(--on-color)}
+.av-approve--working{--field:var(--working);--on-field:var(--on-color)}
+.av-sheet{--field:var(--sheet);--on-field:var(--on-color);padding:var(--space-4);border-radius:var(--radius-m);background:var(--sheet);color:var(--on-color)}
+.av-facts{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:6px var(--space-4)}
+.av-facts dt{font-weight:500}
+.av-facts dd{font-weight:700;overflow-wrap:anywhere}
+.av-actions{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+
+/* Kenttä */
+.av-field{display:grid;gap:6px}
+.av-field label,.av-field legend{padding:0;font-size:16px;line-height:22px;font-weight:600}
+.av-field small{font-size:14px;line-height:20px;color:var(--muted)}
+.av-input{width:100%;min-height:52px;padding:12px 16px;border:2px solid var(--control-line);border-radius:var(--radius-s);background:var(--ground);color:var(--ink)}
+.av-seg{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.av-seg button{flex:1 1 72px;min-height:48px;padding:8px 14px;border:0;border-radius:var(--radius-s);background:var(--surface-strong);color:var(--ink);font-weight:600}
+.av-seg button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
+
+/* Kysymyskenttä */
+.av-ask{display:flex;gap:var(--space-2);padding:8px;border-radius:var(--radius-l);background:var(--sheet);color:var(--on-color)}
+.av-ask input{flex:1;min-width:0;min-height:52px;padding:0 14px;border:0;border-radius:24px;background:transparent;color:var(--on-color);font-size:18px}
+.av-ask input::placeholder{color:var(--sheet-muted);opacity:1}
+.av-ask button{flex:none;width:52px;height:52px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--on-color);color:var(--sheet)}
+
+/* Navigaatio */
+.av-nav{display:flex;width:100%;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-5);padding:14px max(4vw,16px)}
+.av-nav ul{display:flex;flex-wrap:wrap;gap:4px;margin-left:-14px}
+.av-nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:var(--radius-pill);color:inherit;font-size:16px;line-height:22px;font-weight:600;text-decoration:none}
+.av-nav li a:hover{text-decoration:underline;text-underline-offset:4px;color:inherit}
+.av-nav a[aria-current]{background:var(--action);color:var(--on-action)}
+.av-nav .av-logo{padding-left:0;gap:10px;font-family:var(--font-display);font-size:22px;font-weight:800;letter-spacing:-.01em}
+.av-nav--color a[aria-current]{background:var(--on-color);color:var(--field)}
+.av-nav{--th-bg:var(--ground)}.av-nav--color{--th-bg:var(--field)}
+.av-themes{display:flex;gap:4px;margin-left:auto}
+.av-nav .av-themes a{min-height:44px;padding:8px 12px;font-size:14px}
+.av-themes a::before{content:"";width:18px;height:18px;margin-right:8px;border-radius:5px;transform:rotate(45deg) scale(.8);background:var(--sw);box-shadow:0 0 0 1.5px currentColor}
+.av-nav .av-themes a[aria-current]{background:transparent;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+
+@media (max-width:560px){.av-week__row{grid-template-columns:48px minmax(0,1fr);gap:2px;letter-spacing:-.02em}.av-week__block{padding:0 0 0 4px;font-weight:600;letter-spacing:-.02em}.av-nav ul{min-width:0;max-width:calc(100% + 7px)}.av-nav{gap:0;padding-block:8px}.av-nav .av-themes{order:1;margin-left:auto;gap:0}.av-nav .av-themes a{padding:8px 9px;font-size:0}.av-nav .av-themes a::before{margin:0}.av-nav .av-themes a[aria-current]::before{box-shadow:0 0 0 2px var(--th-bg),0 0 0 4.5px currentColor}.av-nav ul{order:2;flex-basis:100%}.av-nav ul{flex-wrap:nowrap;gap:0;margin-left:-7px;overflow-x:auto;scrollbar-width:none}.av-nav li a{padding:8px 7px;font-size:14px}.av-nav li a[aria-current]{padding-inline:12px}}
+@media (prefers-reduced-motion:reduce){.av *{transition:none!important}.av-btn:hover,.av-slot:hover{transform:none}}

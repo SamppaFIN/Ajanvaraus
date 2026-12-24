@@ -1,0 +1,80 @@
+<!--@ Hallinta | 1280 | 1264 -->
+<div class="av" style="min-height: 100vh">
+<!--NAV-->
+<main style="max-width: 1240px; margin: 0 auto; padding: 24px max(4vw, 16px) 32px; display: flex; flex-direction: column; gap: 48px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px 64px; align-items: start">
+<form onSubmit="{{ save }}" style="display: flex; flex-direction: column; gap: 22px; min-width: 0">
+<h1 class="t-display" style="font-size: clamp(42px, 5vw, 60px); line-height: 1">Uusi resurssi</h1>
+<div class="av-field"><label for="nimi">Nimi</label><input class="av-input" id="nimi" value="{{ name }}" onChange="{{ onName }}" maxlength="40"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div class="av-field"><label for="alkaa">Aukeaa</label><select class="av-input" id="alkaa" value="{{ open }}" onChange="{{ onOpen }}"><sc-for list="{{ opens }}" as="h" hint-placeholder-count="1"><option value="{{ h.v }}">{{ h.t }}</option></sc-for></select></div>
+<div class="av-field"><label for="loppuu">Sulkeutuu</label><select class="av-input" id="loppuu" value="{{ close }}" onChange="{{ onClose }}"><sc-for list="{{ closes }}" as="h" hint-placeholder-count="1"><option value="{{ h.v }}">{{ h.t }}</option></sc-for></select></div>
+</div>
+<sc-for list="{{ choices }}" as="c" hint-placeholder-count="3">
+<div class="av-field"><span class="t-label" id="{{ c.id }}">{{ c.name }}</span><div class="av-seg" role="group" aria-labelledby="{{ c.id }}"><sc-for list="{{ c.options }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+</sc-for>
+<div class="av-actions"><button type="submit" class="av-btn" disabled="{{ cantSave }}">{{ saveText }}</button></div>
+</form>
+<section aria-label="Esikatselu" class="av-brand" style="min-width: 0; padding: clamp(20px, 3vw, 36px); border-radius: var(--radius-l); display: flex; flex-direction: column; gap: 20px">
+<h2 class="t-title">Näin se näkyy varaajalle</h2>
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: var(--radius-m); background: var(--ground); color: var(--ink)">
+<div><p class="t-heading" style="overflow-wrap: anywhere">{{ shownName }}</p><p class="t-small" style="color: var(--muted)">{{ info }}</p></div>
+<div class="av-slots" aria-label="Ajat yhtenä päivänä"><sc-for list="{{ slots }}" as="s" hint-placeholder-count="6"><span class="av-slot" style="display: flex; align-items: center; justify-content: center">{{ s.t }}</span></sc-for></div>
+</div>
+<p>{{ count }}</p>
+</section>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px 64px; align-items: start">
+<section style="min-width: 0"><h2 class="t-title" style="margin-bottom: 8px">Resurssit</h2>
+<ul><sc-for list="{{ list }}" as="r" hint-placeholder-count="4">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 14px 0; border-bottom: 2px solid var(--line)"><div style="flex: 1 1 200px; min-width: 0"><p class="t-heading" style="overflow-wrap: anywhere">{{ r.name }}</p><p class="t-small" style="color: var(--muted)">{{ r.info }}</p></div><button type="button" class="av-btn av-btn--quiet" aria-label="{{ r.label }}" onClick="{{ r.toggle }}">{{ r.action }}</button></li>
+</sc-for></ul></section>
+<section style="min-width: 0"><h2 class="t-title" style="margin-bottom: 8px">Botin oppimat ohjeet</h2>
+<ul><sc-for list="{{ guides }}" as="g" hint-placeholder-count="2">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 0; border-bottom: 2px solid var(--line)"><div style="flex: 1 1 220px; min-width: 0"><p class="t-heading">{{ g.name }}</p><p class="t-small" style="color: var(--muted)">{{ g.info }}</p></div><span class="{{ g.tagCls }}">{{ g.tag }}</span><button type="button" class="av-btn av-btn--quiet" aria-label="{{ g.label }}" onClick="{{ g.toggle }}">{{ g.action }}</button></li>
+</sc-for></ul></section>
+</div>
+</main>
+<!--FOOT-->
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { name: 'Paja', open: 9, close: 21, slot: 60, max: 3, limit: 2, saved: '', off: {}, ok: { kaisla: false, helmi: true },
+      list: [{ name: 'Sauna', open: 16, close: 22, max: 3 }, { name: 'Pesutupa', open: 8, close: 21, max: 3 }, { name: 'Peräkärry', open: 8, close: 20, max: 8 }, { name: 'Kerhohuone', open: 10, close: 22, max: 4 }] };
+  }
+  renderVals() {
+    const s = this.state;
+    const name = s.name.trim();
+    const info = (r) => 'Joka päivä ' + r.open + '–' + r.close + ', enintään ' + r.max + (r.max === 1 ? ' tunti' : ' tuntia');
+    const exists = s.list.some((r) => r.name.toLowerCase() === name.toLowerCase());
+    const hours = (a, b) => { const o = []; for (let h = a; h <= b; h++) o.push({ v: h, t: 'klo ' + h }); return o; };
+    const slots = [];
+    for (let m = s.open * 60; m + s.slot <= s.close * 60; m += s.slot) slots.push({ t: Math.floor(m / 60) + '.' + String(m % 60).padStart(2, '0') });
+    const choice = (id, title, key, opts) => ({ id, name: title, options: opts.map((o) => ({ label: o[1], on: s[key] === o[0], pick: () => this.setState({ [key]: o[0], saved: '' }) })) });
+    const guide = (id, title, text) => { const ok = s.ok[id]; return { name: title, info: text, tag: ok ? 'Käytössä' : 'Sinun vuorosi', tagCls: 'av-tag ' + (ok ? 'av-tag--confirmed' : 'av-tag--turn'), action: ok ? 'Poista käytöstä' : 'Hyväksy ohje', label: (ok ? 'Poista käytöstä: ' : 'Hyväksy ohje: ') + title, toggle: () => this.setState({ ok: { ...s.ok, [id]: !ok } }) }; };
+    return {
+      name: s.name, open: s.open, close: s.close,
+      onName: (e) => this.setState({ name: e.target.value, saved: '' }),
+      onOpen: (e) => { const v = Number(e.target.value); this.setState({ open: v, close: Math.max(s.close, v + 2), saved: '' }); },
+      onClose: (e) => this.setState({ close: Number(e.target.value), saved: '' }),
+      opens: hours(6, 20), closes: hours(s.open + 2, 24),
+      choices: [
+        choice('f-slot', 'Yhden ajan pituus', 'slot', [[30, '30 min'], [60, '1 tunti'], [120, '2 tuntia']]),
+        choice('f-max', 'Enintään kerralla', 'max', [[2, '2 tuntia'], [3, '3 tuntia'], [8, '8 tuntia']]),
+        choice('f-limit', 'Varauksia voimassa henkilöä kohti', 'limit', [[1, '1'], [2, '2'], [5, '5']])
+      ],
+      save: (e) => { e.preventDefault(); if (name && !exists) this.setState({ list: s.list.concat([{ name, open: s.open, close: s.close, max: s.max }]), saved: name, name: '' }); },
+      cantSave: !name || exists,
+      saveText: s.saved && !name ? s.saved + ' on tallennettu' : !name ? 'Anna ensin nimi' : exists ? 'Nimi on jo käytössä' : 'Tallenna ' + name,
+      shownName: name || 'Resurssin nimi',
+      info: info(s),
+      slots,
+      count: 'Yksi päivä sisältää ' + slots.length + ' varattavaa aikaa.',
+      list: s.list.map((r) => { const off = !!s.off[r.name]; return { name: r.name, info: off ? 'Pois käytöstä, ei uusia varauksia' : info(r), action: off ? 'Ota käyttöön' : 'Poista käytöstä', label: (off ? 'Ota käyttöön: ' : 'Poista käytöstä: ') + r.name, toggle: () => this.setState({ off: { ...s.off, [r.name]: !off } }) }; }),
+      guides: [guide('kaisla', 'Ravintola Kaisla', 'Pöytävaraus, 4 vaihetta. Ei henkilötietoja.'), guide('helmi', 'Hammashoitola Helmi', 'Ajan siirto, 6 vaihetta. Ei henkilötietoja.')]
+    };
+  }
+}
+</script>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fi" data-theme="timantti">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Ajanvarausbotti</title>
+<meta name="description" content="Varaa sauna, pesutupa tai muu yhteinen resurssi. Kerro asia omin sanoin tai valitse vapaa aika.">
+<link rel="icon" href="web/icon.svg" type="image/svg+xml">
+<link rel="preload" href="web/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="web/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="web/tokens.css">
+<link rel="stylesheet" href="web/components.css">
+<link rel="stylesheet" href="web/app.css">
+<script src="web/theme.js"></script>
+<script src="web/app.js" type="module"></script>
+</head>
+<body data-mode="demo">
+<div id="app" class="av"><noscript><p class="page">Ajanvarausbotti tarvitsee JavaScriptin. Ota se käyttöön selaimen asetuksista.</p></noscript></div>
+<div id="viesti" class="av toast" role="status" aria-live="polite"></div>
+</body>
+</html>

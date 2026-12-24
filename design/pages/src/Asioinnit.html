@@ -1,0 +1,131 @@
+<!--@ Asioinnit | 1280 | 880 -->
+<div class="av" style="min-height: 100vh">
+<!--NAV-->
+<main style="max-width: 1240px; margin: 0 auto; padding: 24px max(4vw, 16px) 32px; display: flex; flex-direction: column; gap: 28px">
+<h1 class="t-display" style="font-size: clamp(42px, 5vw, 60px); line-height: 1">Hoidan näitä</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: flex-start">
+<section aria-label="Tehtävät" style="flex: 1 1 290px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px">
+<sc-for list="{{ tasks }}" as="t" hint-placeholder-count="3">
+<button type="button" class="{{ t.cls }}" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}"><b>{{ t.name }}</b><span>{{ t.place }}</span><em class="{{ t.tagCls }}" style="font-style: normal; margin-top: 8px">{{ t.tag }}</em></button>
+</sc-for>
+</section>
+<section aria-label="Tehtävän tiedot" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px" aria-live="polite">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 class="t-title">{{ title }}</h2>
+<ol style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="3">
+<li style="display: flex; gap: 12px; align-items: flex-start"><sc-if value="{{ st.ok }}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{ st.wait }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><path d="M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z"></path></svg></sc-if><span>{{ st.text }}</span></li>
+</sc-for>
+</ol>
+</div>
+<sc-if value="{{ tableAsk }}" hint-placeholder-val="{{ true }}">
+<div class="av-approve">
+<h3 class="t-title">Varaanko pöydän?</h3>
+<div class="av-sheet"><dl class="av-facts">
+<dt>Paikka</dt><dd>Ravintola Kaisla</dd>
+<dt>Aika</dt><dd>la 9.1. klo {{ time }}</dd>
+<dt>Seurue</dt><dd>2 henkilöä</dd>
+<dt>Nimi</dt><dd>Aino Esimerkki</dd>
+<dt>Puhelin</dt><dd>040 555 0100</dd>
+</dl></div>
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Vaihda aikaa" class="av-replies">
+<sc-for list="{{ times }}" as="x" hint-placeholder-count="3"><button type="button" class="{{ x.cls }}" aria-pressed="{{ x.on }}" onClick="{{ x.pick }}">{{ x.label }}</button></sc-for>
+</div>
+</sc-if>
+<p>Ravintola saa nämä tiedot. Varaus on maksuton, ja sen voi perua.</p>
+<div class="av-actions">
+<button type="button" class="av-btn av-btn--dark" onClick="{{ approve }}">Varaa pöytä kahdelle</button>
+<button type="button" class="av-btn av-btn--on-color" onClick="{{ edit }}">Vaihda aikaa</button>
+<button type="button" class="av-btn av-btn--on-color" onClick="{{ reject }}">Älä varaa</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ tableDone }}" hint-placeholder-val="{{ false }}">
+<div class="av-approve av-approve--confirmed">
+<h3 class="t-title">Pöytä on varattu</h3>
+<p>Ravintola Kaisla, la 9.1. klo {{ time }}, kaksi henkilöä.</p>
+<div class="av-sheet"><p class="t-heading">Opin uuden palvelun</p><p>Tallensin ohjeen Kaislan varaussivusta ilman henkilötietojasi. Ylläpitäjä tarkistaa sen, ennen kuin käytän sitä uudelleen.</p></div>
+<div class="av-actions"><a class="av-btn av-btn--dark" href="Hallinta.dc.html">Katso ohje</a><button type="button" class="av-btn av-btn--on-color" onClick="{{ restart }}">Aloita esimerkki alusta</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ tableNo }}" hint-placeholder-val="{{ false }}">
+<div class="av-card" style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start"><p class="t-heading">En varannut pöytää. Tietojasi ei lähetetty.</p><button type="button" class="av-btn av-btn--quiet" onClick="{{ restart }}">Palaa takaisin</button></div>
+</sc-if>
+<sc-if value="{{ official }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h3 class="t-heading">Teksti hakemukseen</h3>
+<div class="av-card"><p>{{ draft }}</p></div>
+<div><button type="button" class="av-btn av-btn--quiet" onClick="{{ copy }}">{{ copyText }}</button></div>
+<fieldset style="border: 0; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+<legend class="t-heading" style="padding: 0; margin-bottom: 4px">Ota nämä valmiiksi</legend>
+<sc-for list="{{ files }}" as="f" hint-placeholder-count="2">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 44px"><input type="checkbox" checked="{{ f.on }}" onChange="{{ f.toggle }}" style="width: 24px; height: 24px; accent-color: var(--ink)">{{ f.name }}</label>
+</sc-for>
+</fieldset>
+<p class="t-small" style="color: var(--muted)">Liitelista on esimerkki. Tarkista ajantasaiset liitteet Kelan sivuilta.</p>
+</div>
+<div class="av-approve av-approve--lock av-brand">
+<h3 class="t-title">Sinä tunnistaudut</h3>
+<p>Kela vaatii vahvan tunnistautumisen. Kirjaudu itse, liitä teksti ja lähetä hakemus. En kysy enkä käsittele pankkitunnuksiasi.</p>
+<div class="av-actions"><a class="av-btn av-btn--dark" href="https://www.kela.fi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 11h9a2.5 2.5 0 012.5 2.5v4a2.5 2.5 0 01-2.5 2.5h-9a2.5 2.5 0 01-2.5-2.5v-4a2.5 2.5 0 012.5-2.5zM8 11V8a4 4 0 018 0v3"></path></svg>Avaa kela.fi</a><button type="button" class="av-btn av-btn--on-color" onClick="{{ sent }}">{{ sentText }}</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ working }}" hint-placeholder-val="{{ false }}">
+<div class="av-approve av-approve--working">
+<h3 class="t-title">Etsin sopivaa aikaa</h3>
+<p>Vertaan vapaita aikoja kalenteriisi. Kysyn sinulta ennen kuin siirrän mitään.</p>
+</div>
+</sc-if>
+</section>
+</div>
+</main>
+<!--FOOT-->
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { task: 'table', table: 'ask', editing: false, time: '19.00', files: { a: true, b: false }, copied: false, sent: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const ok = true, wait = false;
+    const tableTag = { ask: ['Sinun vuorosi', 'turn'], done: ['Vahvistettu', 'confirmed'], no: ['Peruttu', ''] }[s.table];
+    const T = [
+      { id: 'table', name: 'Pöytä kahdelle', place: 'Ravintola Kaisla', tag: tableTag },
+      { id: 'kela', name: 'Asumistuen hakemus', place: 'Kela', tag: s.sent ? ['Valmis', 'confirmed'] : ['Sinun vuorosi', 'turn'] },
+      { id: 'tooth', name: 'Hammaslääkärin ajan siirto', place: 'Hammashoitola Helmi', tag: ['Botti työskentelee', 'working'] }
+    ];
+    const draft = 'Muutin 1.1.2027 vuokra-asuntoon, jossa asun yksin. Vuokra on 640 euroa kuukaudessa, ja vesi maksetaan erikseen. Haen asumistukea muuttopäivästä alkaen.';
+    const steps = {
+      table: [[ok, 'Löysin ravintolan oman varaussivun.'], [ok, 'Lauantaina on vapaana klo 18.30, 19.00 ja 20.00.'], [ok, 'Täytin lomakkeen. En ole lähettänyt sitä.']],
+      kela: [[ok, 'Kysyin sinulta asumisesi tiedot.'], [ok, 'Kirjoitin hakemukseen selityksen valmiiksi.'], [s.sent ? ok : wait, s.sent ? 'Lähetit hakemuksen itse.' : 'Sinä kirjaudut ja lähetät.']],
+      tooth: [[ok, 'Löysin hammashoitolan ajanvaraussivun.'], [wait, 'Vertaan vapaita aikoja.']]
+    };
+    return {
+      tasks: T.map((t) => ({ name: t.name, place: t.place, tag: t.tag[0], tagCls: 'av-tag' + (t.tag[1] ? ' av-tag--' + t.tag[1] : ''), on: t.id === s.task, cls: 'av-resource' + (t.id === s.task ? ' av-resource--on' : ''), pick: () => this.setState({ task: t.id, copied: false }) })),
+      title: T.find((t) => t.id === s.task).name,
+      steps: steps[s.task].map((x) => ({ ok: x[0], wait: !x[0], text: x[1] })),
+      time: s.time,
+      tableAsk: s.task === 'table' && s.table === 'ask',
+      tableDone: s.task === 'table' && s.table === 'done',
+      tableNo: s.task === 'table' && s.table === 'no',
+      official: s.task === 'kela',
+      working: s.task === 'tooth',
+      editing: s.editing,
+      times: ['18.30', '19.00', '20.00'].map((label) => ({ label, on: label === s.time, cls: 'av-btn ' + (label === s.time ? 'av-btn--dark' : 'av-btn--on-color'), pick: () => this.setState({ time: label }) })),
+      edit: () => this.setState({ editing: !s.editing }),
+      approve: () => this.setState({ table: 'done', editing: false }),
+      reject: () => this.setState({ table: 'no', editing: false }),
+      restart: () => this.setState({ table: 'ask' }),
+      draft,
+      copyText: s.copied ? 'Kopioitu' : 'Kopioi teksti',
+      copy: () => { const p = navigator.clipboard && navigator.clipboard.writeText(draft); if (p) p.then(() => this.setState({ copied: true }), () => {}); },
+      files: [['a', 'Vuokrasopimus'], ['b', 'Selvitys tuloista']].map((f) => ({ name: f[1], on: s.files[f[0]], toggle: () => this.setState({ files: { ...s.files, [f[0]]: !s.files[f[0]] } }) })),
+      sent: () => this.setState({ sent: !s.sent }),
+      sentText: s.sent ? 'En lähettänyt vielä' : 'Lähetin hakemuksen'
+    };
+  }
+}
+</script>

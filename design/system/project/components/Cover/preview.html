@@ -1,0 +1,30 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Ajanvarausbotti</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=Gabarito:wght@700;800&amp;display=swap">
+<style>
+body{margin:0;background:var(--ground);color:var(--ink)}
+.cover{position:relative;width:960px;height:288px;overflow:hidden}
+svg{position:absolute;left:0;top:0}
+.brand{fill:var(--brand)}.your-turn{fill:var(--your-turn)}.confirmed{fill:var(--confirmed)}.working{fill:var(--working)}.ink{fill:var(--action)}
+h1{position:absolute;left:32px;top:150px;margin:0;font:800 64px/64px var(--font-display);letter-spacing:-.02em}
+p{position:absolute;left:34px;top:226px;margin:0;font:500 14px/20px var(--font-text);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="cover">
+<!--
+Palikat: brand 230/330/254/256, your-turn 300/300, confirmed 110/190/376, working 120, action 150/192, korkeus 32
+Sommittelu: kolme kerrosta ylhäällä reunasta reunaan, eripituiset palikat, rako 8 (space-2)
+Kuvio: "Aika on palikka": varaus näkyy palikkana, jonka pituus kertoo keston
+Mitat: space-2, space-6, radius-s
+-->
+<svg width="960" height="112" viewBox="0 0 960 112" aria-hidden="true"><rect class="brand" x="0" y="0" width="230" height="32" rx="12"/><rect class="ink" x="238" y="0" width="150" height="32" rx="12"/><rect class="your-turn" x="396" y="0" width="300" height="32" rx="12"/><rect class="brand" x="704" y="0" width="256" height="32" rx="12"/><rect class="confirmed" x="0" y="40" width="110" height="32" rx="12"/><rect class="brand" x="118" y="40" width="330" height="32" rx="12"/><rect class="working" x="456" y="40" width="120" height="32" rx="12"/><rect class="confirmed" x="584" y="40" width="376" height="32" rx="12"/><rect class="your-turn" x="0" y="80" width="300" height="32" rx="12"/><rect class="confirmed" x="308" y="80" width="190" height="32" rx="12"/><rect class="brand" x="506" y="80" width="254" height="32" rx="12"/><rect class="ink" x="768" y="80" width="192" height="32" rx="12"/></svg>
+<h1>Ajanvarausbotti</h1>
+<p>Kerro asia. Botti varaa ajan ja kysyy luvan ennen kuin lähettää.</p>
+</div>
+</body>
+</html>

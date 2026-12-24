@@ -1,0 +1,98 @@
+<!--@ Varaa | 1280 | 860 -->
+<div class="av" style="min-height: 100vh">
+<!--NAV-->
+<main style="max-width: 1240px; margin: 0 auto; padding: 24px max(4vw, 16px) 32px; display: flex; flex-direction: column; gap: 28px">
+<h1 class="t-display" style="font-size: clamp(42px, 5vw, 60px); line-height: 1">Varaa aika</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: flex-start">
+<section aria-label="Resurssit" style="flex: 1 1 290px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px">
+<sc-for list="{{ resources }}" as="r" hint-placeholder-count="4">
+<button type="button" class="{{ r.cls }}" aria-pressed="{{ r.on }}" onClick="{{ r.pick }}"><b>{{ r.name }}</b><span>{{ r.info }}</span></button>
+</sc-for>
+</section>
+<section aria-label="Vapaat ajat" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px"><h2 class="t-title">{{ title }}</h2><p style="color: var(--muted)">Tammikuu 2027</p></div>
+<div class="av-days">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+<button type="button" class="{{ d.cls }}" aria-pressed="{{ d.on }}" aria-label="{{ d.label }}" onClick="{{ d.pick }}"><span>{{ d.wd }}</span><b>{{ d.num }}</b></button>
+</sc-for>
+</div>
+<div class="av-slots">
+<sc-for list="{{ slots }}" as="s" hint-placeholder-count="6">
+<button type="button" class="{{ s.cls }}" disabled="{{ s.off }}" aria-pressed="{{ s.on }}" aria-label="{{ s.label }}" onClick="{{ s.pick }}">{{ s.time }}</button>
+</sc-for>
+</div>
+<p style="color: var(--muted)">{{ hint }}</p>
+<div class="av-approve av-approve--lock av-brand" aria-live="polite">
+<sc-if value="{{ picking }}" hint-placeholder-val="{{ true }}">
+<div><p>{{ sumTop }}</p><p class="t-display" style="font-size: clamp(32px, 4.4vw, 52px); line-height: 1.05">{{ sumMain }}</p></div>
+<div class="av-actions"><button type="button" class="av-btn av-btn--dark" onClick="{{ book }}">{{ bookText }}</button></div>
+</sc-if>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<p class="t-heading">Valitse vapaa aika, niin näet varauksen tässä.</p>
+</sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div><p>Varattu sinulle</p><p class="t-display" style="font-size: clamp(32px, 4.4vw, 52px); line-height: 1.05">{{ doneText }}</p></div>
+<div class="av-actions"><button type="button" class="av-btn av-btn--on-color" onClick="{{ undo }}">Peru varaus</button></div>
+</sc-if>
+</div>
+</section>
+</div>
+</main>
+<!--FOOT-->
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { res: 'sauna', day: 4, start: 18, end: 20, last: null, mine: [
+      { res: 'pesu', day: 1, from: 17, to: 20 },
+      { res: 'karry', day: 3, from: 10, to: 14 }
+    ] };
+  }
+  renderVals() {
+    const s = this.state;
+    const R = [
+      { id: 'sauna', name: 'Sauna', open: 16, close: 22, max: 3 },
+      { id: 'pesu', name: 'Pesutupa', open: 8, close: 21, max: 3 },
+      { id: 'karry', name: 'Peräkärry', open: 8, close: 20, max: 8 },
+      { id: 'kerho', name: 'Kerhohuone', open: 10, close: 22, max: 4 }
+    ];
+    // Muiden varaukset: [resurssi, päivä, alku, loppu]
+    const others = [['sauna', 4, 16, 17], ['sauna', 5, 18, 21], ['sauna', 2, 19, 20], ['pesu', 4, 9, 12], ['pesu', 0, 16, 19], ['karry', 5, 8, 16], ['kerho', 4, 17, 21], ['kerho', 6, 12, 15]];
+    const wd = ['ma', 'ti', 'ke', 'to', 'pe', 'la', 'su'];
+    const full = ['maanantai', 'tiistai', 'keskiviikko', 'torstai', 'perjantai', 'lauantai', 'sunnuntai'];
+    const r = R.find((x) => x.id === s.res);
+    const taken = (h) => others.some((o) => o[0] === s.res && o[1] === s.day && h >= o[2] && h < o[3]);
+    const mine = (h) => s.mine.some((m) => m.res === s.res && m.day === s.day && h >= m.from && h < m.to);
+    const free = (a, b) => { for (let h = a; h < b; h++) if (taken(h) || mine(h)) return false; return true; };
+    const pick = (h) => {
+      if (s.start !== null && h === s.start && s.end === h + 1) return this.setState({ start: null, end: null, last: null });
+      if (s.start !== null && h >= s.end && h + 1 - s.start <= r.max && free(s.start, h + 1)) return this.setState({ end: h + 1, last: null });
+      this.setState({ start: h, end: h + 1, last: null });
+    };
+    const hours = [];
+    for (let h = r.open; h < r.close; h++) hours.push(h);
+    const date = (d) => wd[d] + ' ' + (4 + d) + '.1.';
+    const has = s.start !== null;
+    return {
+      title: r.name + ', ' + full[s.day],
+      resources: R.map((x) => ({ name: x.name, info: 'Joka päivä ' + x.open + '–' + x.close + ', enintään ' + x.max + ' tuntia', on: x.id === s.res, cls: 'av-resource' + (x.id === s.res ? ' av-resource--on' : ''), pick: () => this.setState({ res: x.id, start: null, end: null, last: null }) })),
+      days: wd.map((w, i) => ({ wd: w, num: 4 + i, label: full[i] + ' ' + (4 + i) + '. tammikuuta', on: i === s.day, cls: 'av-day' + (i === s.day ? ' av-day--on' : ''), pick: () => this.setState({ day: i, start: null, end: null, last: null }) })),
+      slots: hours.map((h) => {
+        const m = mine(h), t = taken(h), on = has && h >= s.start && h < s.end;
+        return { time: h + '.00', off: m || t, on, label: 'klo ' + h + '–' + (h + 1) + (m ? ', oma varaus' : t ? ', varattu' : ', vapaa'), cls: 'av-slot' + (m ? ' av-slot--mine' : on ? ' av-slot--on' : ''), pick: () => pick(h) };
+      }),
+      hint: 'Napauta alkua ja sitten viimeistä tuntia. Enintään ' + r.max + ' tuntia kerrallaan.',
+      picking: has,
+      empty: !has && !s.last,
+      done: !has && !!s.last,
+      sumTop: r.name + ', ' + full[s.day],
+      sumMain: (4 + s.day) + '.1. klo ' + s.start + '–' + s.end,
+      bookText: 'Varaa ' + r.name.toLowerCase(),
+      doneText: r.name + ' ' + (s.last ? date(s.last.day) + ' klo ' + s.last.from + '–' + s.last.to : ''),
+      book: () => { const b = { res: s.res, day: s.day, from: s.start, to: s.end }; this.setState({ mine: s.mine.concat([b]), last: b, start: null, end: null }); },
+      undo: () => this.setState({ mine: s.mine.filter((m) => m !== s.last), last: null })
+    };
+  }
+}
+</script>

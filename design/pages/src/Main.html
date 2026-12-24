@@ -1,0 +1,134 @@
+<!--@ Etusivu | 1280 | 974 -->
+<div class="av" style="min-height: 100vh; background: var(--ground)">
+<div class="av-brand">
+<!--NAV color-->
+<main style="max-width: 1240px; margin: 0 auto; padding: 40px max(4vw, 16px) 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 40px 64px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+<h1 class="t-display" style="font-size: clamp(42px, 5.4vw, 72px); line-height: 1">Mitä hoidetaan?</h1>
+<p style="max-width: 460px; font-size: 18px">Kerro asia omin sanoin. Varaan ajan tai hoidan asian valmiiksi ja kysyn luvan ennen kuin lähetän mitään.</p>
+<form class="av-ask" onSubmit="{{ send }}">
+<input id="kysymys" aria-label="Kirjoita botille" placeholder="Sauna perjantaina kuudelta" value="{{ text }}" onChange="{{ onText }}">
+<button type="submit" aria-label="Lähetä"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button>
+</form>
+<sc-if value="{{ idle }}" hint-placeholder-val="{{ true }}">
+<div class="av-replies">
+<sc-for list="{{ ideas }}" as="idea" hint-placeholder-count="3">
+<button type="button" class="av-btn av-btn--on-color" onClick="{{ idea.pick }}">{{ idea.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+<div class="av-sheet" aria-live="polite" style="display: flex; flex-direction: column; gap: 14px; border-radius: var(--radius-l); padding: 20px 24px">
+<p style="color: var(--sheet-muted)">{{ asked }}</p>
+<p class="t-heading">{{ reply }}</p>
+<div class="av-actions">
+<sc-if value="{{ canBook }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="av-btn av-btn--dark" onClick="{{ book }}">Varaa sauna</button>
+<a class="av-btn av-btn--on-color" href="Varaa.dc.html">Katso muut ajat</a>
+</sc-if>
+<sc-if value="{{ hasLink }}" hint-placeholder-val="{{ false }}">
+<a class="av-btn av-btn--dark" href="{{ linkHref }}">{{ linkText }}</a>
+</sc-if>
+<button type="button" class="av-btn av-btn--on-color" onClick="{{ reset }}">Kysy muuta</button>
+</div>
+</div>
+</sc-if>
+</div>
+<section aria-label="Viikkosi" style="min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px"><h2 class="t-title">Viikkosi</h2><span class="t-label">klo 10–22</span></div>
+<div class="av-week">
+<sc-for list="{{ week }}" as="day" hint-placeholder-count="7">
+<div class="av-week__row"><span>{{ day.name }}</span><div class="av-week__track">
+<sc-for list="{{ day.blocks }}" as="b" hint-placeholder-count="0"><div class="{{ b.cls }}" style="left: {{ b.left }}; width: {{ b.width }}">{{ b.name }}</div></sc-for>
+</div></div>
+</sc-for>
+</div>
+</section>
+</main>
+</div>
+<div style="max-width: 1240px; margin: 0 auto; padding: 48px max(4vw, 16px) 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px 64px; align-items: start">
+<section style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<h2 class="t-title">Odottaa sinua</h2>
+<div class="av-approve">
+<h3 class="t-heading">Varaanko pöydän kahdelle?</h3>
+<p>Ravintola Kaisla, la 9.1. klo 19.00. Olen täyttänyt tiedot, mutta en ole lähettänyt niitä.</p>
+<div class="av-actions"><a class="av-btn av-btn--dark" href="Asioinnit.dc.html">Tarkista ja päätä</a></div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<h2 class="t-title">Tulossa</h2>
+<ul>
+<sc-for list="{{ upcoming }}" as="u" hint-placeholder-count="2">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 14px 0; border-bottom: 2px solid var(--line)">
+<div style="flex: 1 1 180px; min-width: 0"><p class="t-heading">{{ u.name }}</p><p style="font-variant-numeric: tabular-nums">{{ u.when }}</p></div>
+<span class="{{ u.tagCls }}">{{ u.tag }}</span>
+<button type="button" class="av-btn av-btn--quiet" aria-label="{{ u.label }}" onClick="{{ u.toggle }}">{{ u.action }}</button>
+</li>
+</sc-for>
+</ul>
+</section>
+</div>
+<!--FOOT-->
+</div>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { text: '', asked: '', kind: '', booked: false, cancelled: {} };
+  }
+  ask(q) {
+    const t = q.toLowerCase();
+    let kind = 'unknown';
+    if (/pöyt|ravintol|parturi|kampaa|hammas|hiero/.test(t)) kind = 'errand';
+    else if (/kela|asumistu|vero|hakemu|opintotu/.test(t)) kind = 'official';
+    else if (/sauna/.test(t)) kind = 'sauna';
+    else if (/pesu|kärry|kerho|varaa/.test(t)) kind = 'resource';
+    this.setState({ text: '', asked: q, kind });
+  }
+  renderVals() {
+    const s = this.state;
+    const replies = {
+      sauna: s.booked ? 'Sauna on sinulla pe 8.1. klo 18–20.' : 'Sauna on vapaa pe 8.1. klo 18–20. Varaanko sen?',
+      resource: 'Näytän vapaat ajat. Valitse niistä sopiva.',
+      errand: 'Tämän hoidan palvelun omalla varaussivulla. Kysyn luvan ennen varausta.',
+      official: 'Valmistelen tekstit ja liitelistan. Sinä tunnistaudut ja lähetät.',
+      unknown: 'En ymmärtänyt vielä. Kerro, mitä varataan ja mille päivälle.'
+    };
+    const links = {
+      resource: ['Varaa.dc.html', 'Katso vapaat ajat'],
+      errand: ['Asioinnit.dc.html', 'Avaa tehtävä'],
+      official: ['Asioinnit.dc.html', 'Avaa tehtävä']
+    };
+    const link = links[s.kind] || ['Main.dc.html', ''];
+    const all = [
+      { id: 'pesu', day: 1, from: 17, to: 20, name: 'Pesutupa', when: 'ti 5.1. klo 17–20' },
+      { id: 'karry', day: 3, from: 10, to: 14, name: 'Peräkärry', when: 'to 7.1. klo 10–14' }
+    ];
+    if (s.booked) all.push({ id: 'sauna', day: 4, from: 18, to: 20, name: 'Sauna', when: 'pe 8.1. klo 18–20' });
+    const blocks = all.filter((b) => !s.cancelled[b.id]).map((b) => ({ ...b, cls: 'av-week__block' }));
+    blocks.push({ day: 5, from: 19, to: 21, name: 'Pöytä', cls: 'av-week__block av-week__block--turn' });
+    const names = ['ma 4.1.', 'ti 5.1.', 'ke 6.1.', 'to 7.1.', 'pe 8.1.', 'la 9.1.', 'su 10.1.'];
+    return {
+      text: s.text,
+      onText: (e) => this.setState({ text: e.target.value }),
+      send: (e) => { e.preventDefault(); this.ask(s.text.trim() || 'Sauna perjantaina kuudelta'); },
+      idle: !s.kind,
+      answered: !!s.kind,
+      asked: s.asked,
+      reply: (replies[s.kind] || '').replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2'),
+      canBook: s.kind === 'sauna' && !s.booked,
+      hasLink: !!links[s.kind],
+      linkHref: link[0],
+      linkText: link[1],
+      book: () => this.setState({ booked: true, cancelled: { ...s.cancelled, sauna: false } }),
+      reset: () => this.setState({ kind: '', asked: '' }),
+      ideas: ['Sauna perjantaina kuudelta', 'Pöytä kahdelle lauantaiksi', 'Asumistuen hakemus'].map((label) => ({ label, pick: () => this.ask(label) })),
+      week: names.map((name, i) => ({ name, blocks: blocks.filter((b) => b.day === i).map((b) => ({ name: b.name, cls: b.cls, left: ((b.from - 10) / 12) * 100 + '%', width: ((b.to - b.from) / 12) * 100 + '%' })) })),
+      upcoming: all.map((b) => {
+        const off = !!s.cancelled[b.id];
+        return { name: b.name, when: b.when, tag: off ? 'Peruttu' : 'Vahvistettu', tagCls: off ? 'av-tag' : 'av-tag av-tag--confirmed', action: off ? 'Palauta' : 'Peru', label: (off ? 'Palauta varaus: ' : 'Peru varaus: ') + b.name, toggle: () => this.setState({ cancelled: { ...s.cancelled, [b.id]: !off } }) };
+      })
+    };
+  }
+}
+</script>
